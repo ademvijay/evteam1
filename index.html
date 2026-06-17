@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PayTrack — Payment Manager</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f8f7f4;
+    --surface: #ffffff;
+    --surface2: #f0ede8;
+    --border: rgba(0,0,0,0.1);
+    --border-strong: rgba(0,0,0,0.2);
+    --text: #1a1a18;
+    --text2: #5f5e5a;
+    --text3: #9a9890;
+    --accent: #2563eb;
+    --accent-bg: #eff6ff;
+    --green: #166534;
+    --green-bg: #dcfce7;
+    --red: #991b1b;
+    --red-bg: #fee2e2;
+    --amber: #92400e;
+    --amber-bg: #fef3c7;
+    --purple: #3C3489;
+    --purple-bg: #EEEDFE;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px; }
+
+  /* AUTH */
+  .auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+  .auth-card { background: var(--surface); border-radius: 16px; border: 0.5px solid var(--border); padding: 2rem 1.75rem; width: 100%; max-width: 400px; box-shadow: var(--shadow-md); }
+  .auth-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 1.75rem; }
+  .auth-logo-icon { width: 40px; height: 40px; background: var(--accent); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 20px; }
+  .auth-logo-text { font-size: 20px; font-weight: 600; color: var(--text); }
+  .auth-logo-sub { font-size: 12px; color: var(--text2); }
+  .auth-title { font-size: 18px; font-weight: 600; margin-bottom: 0.25rem; }
+  .auth-sub { font-size: 13px; color: var(--text2); margin-bottom: 1.5rem; }
+  .form-group { margin-bottom: 1rem; }
+  .form-group label { display: block; font-size: 12px; font-weight: 500; color: var(--text2); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 9px 12px; border: 0.5px solid var(--border-strong); border-radius: var(--radius-sm); font-size: 14px; background: var(--surface); color: var(--text); outline: none; transition: border-color 0.15s; }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 500; cursor: pointer; border: none; transition: all 0.15s; }
+  .btn-primary { background: var(--accent); color: #fff; width: 100%; justify-content: center; padding: 11px; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-ghost { background: transparent; color: var(--text2); border: 0.5px solid var(--border-strong); }
+  .btn-ghost:hover { background: var(--surface2); }
+  .btn-danger { background: var(--red-bg); color: var(--red); border: 0.5px solid rgba(153,27,27,0.2); }
+  .btn-danger:hover { background: #fca5a5; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-success { background: var(--green-bg); color: var(--green); border: 0.5px solid rgba(22,101,52,0.2); }
+  .error-msg { background: var(--red-bg); color: var(--red); padding: 8px 12px; border-radius: var(--radius-sm); font-size: 13px; margin-bottom: 1rem; display: flex; align-items: center; gap: 6px; }
+  .user-tabs { display: flex; gap: 6px; margin-bottom: 1.25rem; }
+  .tab-btn { flex: 1; padding: 8px; border-radius: var(--radius-sm); border: 0.5px solid var(--border-strong); background: var(--surface2); font-size: 13px; cursor: pointer; text-align: center; font-weight: 500; color: var(--text2); transition: all 0.15s; }
+  .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* APP SHELL */
+  .app { display: flex; flex-direction: column; min-height: 100vh; }
+  .topbar { background: var(--surface); border-bottom: 0.5px solid var(--border); padding: 0 1rem; height: 52px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+  .topbar-left { display: flex; align-items: center; gap: 10px; }
+  .topbar-logo { width: 30px; height: 30px; background: var(--accent); border-radius: 7px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 15px; }
+  .topbar-title { font-size: 15px; font-weight: 600; }
+  .topbar-right { display: flex; align-items: center; gap: 8px; }
+  .user-badge { display: flex; align-items: center; gap: 6px; background: var(--surface2); padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+  .admin-pill { background: var(--purple-bg); color: var(--purple); font-size: 10px; padding: 2px 7px; border-radius: 10px; font-weight: 600; }
+  .content { padding: 1rem; max-width: 900px; margin: 0 auto; width: 100%; padding-bottom: 80px; }
+  .nav-tabs { display: flex; gap: 4px; background: var(--surface2); padding: 4px; border-radius: var(--radius); margin-bottom: 1.25rem; overflow-x: auto; }
+  .nav-tab { padding: 7px 14px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; color: var(--text2); transition: all 0.15s; border: none; background: transparent; display: flex; align-items: center; gap: 5px; }
+  .nav-tab.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+
+  /* SUMMARY CARDS */
+  .summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 1.25rem; }
+  .stat-card { background: var(--surface); border-radius: var(--radius); border: 0.5px solid var(--border); padding: 1rem; }
+  .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text3); margin-bottom: 4px; }
+  .stat-val { font-size: 22px; font-weight: 600; color: var(--text); }
+  .stat-sub { font-size: 11px; color: var(--text2); margin-top: 2px; }
+  .stat-card.accent { background: var(--accent); }
+  .stat-card.accent .stat-label { color: rgba(255,255,255,0.7); }
+  .stat-card.accent .stat-val { color: #fff; }
+  .stat-card.accent .stat-sub { color: rgba(255,255,255,0.7); }
+
+  /* PAYMENT FORM */
+  .form-card { background: var(--surface); border-radius: var(--radius); border: 0.5px solid var(--border); padding: 1.25rem; margin-bottom: 1rem; }
+  .form-card-title { font-size: 15px; font-weight: 600; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .datetime-disp { padding: 9px 12px; border: 0.5px solid var(--border-strong); border-radius: var(--radius-sm); font-size: 13px; color: var(--text2); background: var(--surface2); }
+
+  /* PAYMENT LIST */
+  .list-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 8px; }
+  .list-title { font-size: 15px; font-weight: 600; }
+  .search-bar { position: relative; flex: 1; max-width: 220px; }
+  .search-bar input { width: 100%; padding: 7px 10px 7px 32px; border: 0.5px solid var(--border-strong); border-radius: var(--radius-sm); font-size: 13px; background: var(--surface); }
+  .search-bar .ti { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); color: var(--text3); font-size: 15px; }
+  .payment-item { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 0.9rem 1rem; margin-bottom: 8px; transition: box-shadow 0.15s; }
+  .payment-item:hover { box-shadow: var(--shadow); }
+  .payment-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 6px; }
+  .payment-name { font-size: 14px; font-weight: 600; }
+  .payment-amount { font-size: 17px; font-weight: 700; color: var(--green); }
+  .payment-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+  .meta-pill { font-size: 11px; padding: 2px 8px; border-radius: 10px; display: flex; align-items: center; gap: 3px; }
+  .pill-blue { background: var(--accent-bg); color: var(--accent); }
+  .pill-amber { background: var(--amber-bg); color: var(--amber); }
+  .payment-purpose { font-size: 12px; color: var(--text2); }
+  .payment-date { font-size: 11px; color: var(--text3); display: flex; align-items: center; gap: 3px; }
+  .payment-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+  .empty-state { text-align: center; padding: 2.5rem 1rem; color: var(--text2); }
+  .empty-state .ti { font-size: 36px; color: var(--text3); margin-bottom: 8px; display: block; }
+
+  /* SITE BREAKDOWN */
+  .breakdown-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 0.5px solid var(--border); }
+  .breakdown-item:last-child { border-bottom: none; }
+  .breakdown-icon { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+  .breakdown-name { font-size: 13px; font-weight: 500; flex: 1; }
+  .breakdown-count { font-size: 11px; color: var(--text2); }
+  .breakdown-amt { font-size: 15px; font-weight: 700; color: var(--green); }
+  .progress-bar { height: 4px; border-radius: 2px; background: var(--surface2); margin-top: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 2px; background: var(--accent); }
+
+  /* ADMIN PANEL */
+  .admin-section { margin-bottom: 1.25rem; }
+  .admin-section-title { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text3); margin-bottom: 10px; }
+  .user-row { display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); margin-bottom: 6px; }
+  .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--accent-bg); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+  .user-info { flex: 1; }
+  .user-name { font-size: 13px; font-weight: 500; }
+  .user-role-text { font-size: 11px; color: var(--text2); }
+  .badge { font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
+  .badge-admin { background: var(--purple-bg); color: var(--purple); }
+  .badge-user { background: var(--surface2); color: var(--text2); }
+
+  /* TOTAL BAR */
+  .total-bar { background: var(--surface); border-top: 0.5px solid var(--border); padding: 0.75rem 1rem; position: fixed; bottom: 0; left: 0; right: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; max-width: 100%; }
+  .total-label { font-size: 13px; color: var(--text2); display: flex; align-items: center; gap: 4px; }
+  .total-amount { font-size: 20px; font-weight: 700; color: var(--accent); }
+
+  /* EXPORT */
+  .export-bar { display: flex; gap: 8px; margin-bottom: 1rem; }
+
+  @media (max-width: 600px) {
+    .form-row { grid-template-columns: 1fr; }
+    .summary-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script>
+const { useState, useEffect, useCallback } = React;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// DATABASE  (localStorage)
+// ─────────────────────────────────────────────────────────────────────────────
+const DB_KEY = 'paytrack_db_v1';
+const defaultDB = {
+  users: [
+    { id: 'u1', username: 'Avijay',  password: 'vijay123', role: 'admin', name: 'Admin User'   },
+    { id: 'u2', username: 'Avijay1',  password: 'vijay123', role: 'user', name: 'Avijay1'   },
+    { id: 'u3', username: 'Somu',  password: 'somu123', role: 'admin', name: 'Somu'   },
+    { id: 'u4', username: 'Somu1',  password: 'somu123', role: 'user', name: 'Somu1'   },
+    { id: 'u5', username: 'Vvijay',  password: 'vijay123', role: 'admin', name: 'Vvijay'   },
+    { id: 'u6', username: 'Vvijay1',  password: 'vijay123', role: 'user', name: 'Vvijay1'   },
+    { id: 'u7', username: 'Sreekanth',  password: 'sreekanth123', role: 'admin', name: 'Sreekanth'   },
+    { id: 'u8', username: 'Sreekanth1',  password: 'sreekanth123', role: 'user', name: 'Sreekanth1'   },
+    { id: 'u9', username: 'Murali',  password: 'murali123', role: 'admin', name: 'Murali'   },
+    { id: 'u10', username: 'Murali1',  password: 'murali123', role: 'user', name: 'Murali1'   },
+    { id: 'u11', username: 'Somesh',  password: 'somesh123', role: 'admin', name: 'Somesh'   },
+    { id: 'u12', username: 'Somesh1',  password: 'somesh123', role: 'user', name: 'Somesh1'   }
+  ],
+  payments: [],
+  payers: [
+    'Avijay','Somesh','Murali','Vvijay',
+    'Sreekanth'
+  ],
+  sites: [
+    'Kurnool','Alair','IRCTC','PhonePe','Paytm',
+    'Swiggy','Zomato','Meesho','BigBasket','BookMyShow'
+  ]
+};
+
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(DB_KEY);
+    return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(defaultDB));
+  } catch { return JSON.parse(JSON.stringify(defaultDB)); }
+}
+function saveDB(db) {
+  try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch(e) { console.warn('Storage error', e); }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// HELPERS
+// ─────────────────────────────────────────────────────────────────────────────
+const fmtDate = (iso) => {
+  const d = new Date(iso);
+  return d.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' })
+    + ' ' + d.toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' });
+};
+const fmtAmt = (n) => '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const COLORS    = ['#2563eb','#7c3aed','#0891b2','#059669','#d97706','#dc2626','#be185d','#65a30d'];
+const BG_COLORS = ['#eff6ff','#f5f3ff','#ecfeff','#d1fae5','#fef3c7','#fee2e2','#fce7f3','#f7fee7'];
+const initials  = (name) => name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+
+// CSV Export
+function exportCSV(payments) {
+  const header = ['ID','User Name','Paid By','Amount (INR)','Site Name','Purpose','Date & Time','Added By'];
+  const rows = payments.map(p => [
+    p.id, p.userName, p.paidBy, p.amount, p.site, p.purpose.replace(/,/g,' '), fmtDate(p.datetime), p.addedByName
+  ]);
+  const csv = [header, ...rows].map(r => r.join(',')).join('\n');
+  const blob = new Blob([csv], { type:'text/csv' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = 'paytrack_export_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click(); URL.revokeObjectURL(url);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ROOT APP
+// ─────────────────────────────────────────────────────────────────────────────
+function App() {
+  const [db,   setDB]   = useState(loadDB);
+  const [user, setUser] = useState(null);
+  const [view, setView] = useState('dashboard');
+
+  const persist = useCallback((newDB) => { setDB(newDB); saveDB(newDB); }, []);
+
+  if (!user) return React.createElement(Login, { db, onLogin: setUser });
+  return React.createElement(Shell, { db, user, persist, view, setView, onLogout: () => { setUser(null); setView('dashboard'); } });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// LOGIN
+// ─────────────────────────────────────────────────────────────────────────────
+function Login({ db, onLogin }) {
+  const [tab,      setTab]      = useState('admin');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [error,    setError]    = useState('');
+
+  const handle = () => {
+    const u = db.users.find(x => x.username === username && x.password === password && x.role === tab);
+    if (u) onLogin(u);
+    else setError('Invalid credentials. Please check your username and password.');
+  };
+  const prefill = (role) => {
+    if (role === 'admin') { setUsername('Avijay'); setPassword('vijay123'); setTab('admin'); }
+    else                  { setUsername('john');  setPassword('john123');  setTab('user');  }
+    setError('');
+  };
+
+  return React.createElement('div', { className: 'auth-wrap' },
+    React.createElement('div', { className: 'auth-card' },
+      // Logo
+      React.createElement('div', { className: 'auth-logo' },
+        React.createElement('div', { className: 'auth-logo-icon' },
+          React.createElement('i', { className: 'ti ti-credit-card' })
+        ),
+        React.createElement('div', null,
+          React.createElement('div', { className: 'auth-logo-text' }, 'PayTrack'),
+          React.createElement('div', { className: 'auth-logo-sub' }, 'Payment Management System')
+        )
+      ),
+      React.createElement('p', { className: 'auth-title' }, 'Sign in to your account'),
+      React.createElement('p', { className: 'auth-sub' }, 'Manage payments across all your sites'),
+      // Role tabs
+      React.createElement('div', { className: 'user-tabs' },
+        ['admin','user'].map(r =>
+          React.createElement('div', { key: r, className: 'tab-btn' + (tab===r?' active':''), onClick: () => { setTab(r); setError(''); } },
+            r === 'admin' ? '⚙️ Admin' : '👤 User'
+          )
+        )
+      ),
+      // Error
+      error && React.createElement('div', { className: 'error-msg' },
+        React.createElement('i', { className: 'ti ti-alert-circle' }), error
+      ),
+      // Fields
+      React.createElement('div', { className: 'form-group' },
+        React.createElement('label', null, 'Username'),
+        React.createElement('input', { type: 'text', placeholder: 'Enter username', value: username, onChange: e => setUsername(e.target.value), onKeyDown: e => e.key==='Enter' && handle() })
+      ),
+      React.createElement('div', { className: 'form-group' },
+        React.createElement('label', null, 'Password'),
+        React.createElement('input', { type: 'password', placeholder: 'Enter password', value: password, onChange: e => setPassword(e.target.value), onKeyDown: e => e.key==='Enter' && handle() })
+      ),
+      React.createElement('button', { className: 'btn btn-primary', onClick: handle },
+        React.createElement('i', { className: 'ti ti-login' }), ' Sign In'
+      ),
+      React.createElement('div', { style: { marginTop: '1rem', display: 'flex', gap: '8px' } },
+        React.createElement('button', { className: 'btn btn-ghost btn-sm', style: { flex: 1, justifyContent: 'center' }, onClick: () => prefill('admin') }, 'Demo: Admin'),
+        React.createElement('button', { className: 'btn btn-ghost btn-sm', style: { flex: 1, justifyContent: 'center' }, onClick: () => prefill('user') }, 'Demo: User')
+      )
+    )
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// SHELL
+// ─────────────────────────────────────────────────────────────────────────────
+function Shell({ db, user, persist, view, setView, onLogout }) {
+  const total = db.payments.reduce((s, p) => s + Number(p.amount), 0);
+  const tabs = [
+    { id: 'dashboard', label: 'Dashboard',    icon: 'ti-layout-dashboard' },
+    { id: 'add',       label: 'Add Payment',  icon: 'ti-plus'             },
+    { id: 'payments',  label: 'All Payments', icon: 'ti-list'             },
+    ...(user.role === 'admin' ? [{ id: 'admin', label: 'Admin', icon: 'ti-settings' }] : [])
+  ];
+
+  return React.createElement('div', { className: 'app' },
+    // Top bar
+    React.createElement('div', { className: 'topbar' },
+      React.createElement('div', { className: 'topbar-left' },
+        React.createElement('div', { className: 'topbar-logo' },
+          React.createElement('i', { className: 'ti ti-credit-card' })
+        ),
+        React.createElement('span', { className: 'topbar-title' }, 'PayTrack')
+      ),
+      React.createElement('div', { className: 'topbar-right' },
+        React.createElement('div', { className: 'user-badge' },
+          React.createElement('i', { className: 'ti ti-user', style: { fontSize: '13px' } }),
+          user.name,
+          user.role === 'admin' && React.createElement('span', { className: 'admin-pill' }, 'ADMIN')
+        ),
+        React.createElement('button', { className: 'btn btn-ghost btn-sm', onClick: onLogout, title: 'Sign out' },
+          React.createElement('i', { className: 'ti ti-logout' })
+        )
+      )
+    ),
+    // Content
+    React.createElement('div', { className: 'content' },
+      React.createElement('div', { className: 'nav-tabs' },
+        tabs.map(t =>
+          React.createElement('button', { key: t.id, className: 'nav-tab' + (view===t.id?' active':''), onClick: () => setView(t.id) },
+            React.createElement('i', { className: 'ti ' + t.icon }), t.label
+          )
+        )
+      ),
+      view === 'dashboard' && React.createElement(Dashboard, { db }),
+      view === 'add'       && React.createElement(AddPayment,   { db, user, persist, onDone: () => setView('payments') }),
+      view === 'payments'  && React.createElement(PaymentList,  { db, user, persist }),
+      view === 'admin'     && user.role === 'admin' && React.createElement(AdminPanel, { db, persist })
+    ),
+    // Total bar
+    React.createElement('div', { className: 'total-bar' },
+      React.createElement('span', { className: 'total-label' },
+        React.createElement('i', { className: 'ti ti-calculator' }), 'Grand Total'
+      ),
+      React.createElement('span', { className: 'total-amount' }, fmtAmt(total))
+    )
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// DASHBOARD
+// ─────────────────────────────────────────────────────────────────────────────
+function Dashboard({ db }) {
+  const payments   = db.payments;
+  const total      = payments.reduce((s, p) => s + Number(p.amount), 0);
+  const todayStr   = new Date().toDateString();
+  const today      = payments.filter(p => new Date(p.datetime).toDateString() === todayStr);
+  const todayTotal = today.reduce((s, p) => s + Number(p.amount), 0);
+
+  const bySite = {};
+  payments.forEach(p => {
+    if (!bySite[p.site]) bySite[p.site] = { total: 0, count: 0 };
+    bySite[p.site].total += Number(p.amount);
+    bySite[p.site].count++;
+  });
+  const siteList = Object.entries(bySite).sort((a, b) => b[1].total - a[1].total);
+  const maxSite  = siteList[0]?.[1]?.total || 1;
+
+  const byPayer = {};
+  payments.forEach(p => {
+    if (!byPayer[p.paidBy]) byPayer[p.paidBy] = 0;
+    byPayer[p.paidBy] += Number(p.amount);
+  });
+  const payerList = Object.entries(byPayer).sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+  if (payments.length === 0)
+    return React.createElement('div', { className: 'empty-state' },
+      React.createElement('i', { className: 'ti ti-receipt', style: { fontSize: '48px', color: 'var(--text3)', display: 'block', marginBottom: '12px' } }),
+      React.createElement('div', { style: { fontSize: '16px', fontWeight: 600, marginBottom: '6px' } }, 'No payments yet'),
+      React.createElement('div', { style: { fontSize: '13px' } }, 'Go to "Add Payment" to record your first transaction')
+    );
+
+  return React.createElement('div', null,
+    // Stats
+    React.createElement('div', { className: 'summary-grid' },
+      React.createElement('div', { className: 'stat-card accent' },
+        React.createElement('div', { className: 'stat-label' }, 'Total Collected'),
+        React.createElement('div', { className: 'stat-val' }, fmtAmt(total)),
+        React.createElement('div', { className: 'stat-sub' }, payments.length + ' transactions')
+      ),
+      React.createElement('div', { className: 'stat-card' },
+        React.createElement('div', { className: 'stat-label' }, "Today's Collection"),
+        React.createElement('div', { className: 'stat-val' }, fmtAmt(todayTotal)),
+        React.createElement('div', { className: 'stat-sub' }, today.length + ' payments today')
+      ),
+      React.createElement('div', { className: 'stat-card' },
+        React.createElement('div', { className: 'stat-label' }, 'Active Sites'),
+        React.createElement('div', { className: 'stat-val' }, siteList.length),
+        React.createElement('div', { className: 'stat-sub' }, 'across all platforms')
+      ),
+      React.createElement('div', { className: 'stat-card' },
+        React.createElement('div', { className: 'stat-label' }, 'Unique Payers'),
+        React.createElement('div', { className: 'stat-val' }, Object.keys(byPayer).length),
+        React.createElement('div', { className: 'stat-sub' }, 'contributing members')
+      )
+    ),
+    // Site breakdown
+    React.createElement('div', { className: 'form-card' },
+      React.createElement('div', { className: 'form-card-title' },
+        React.createElement('i', { className: 'ti ti-chart-bar' }), 'Collections by Site'
+      ),
+      siteList.map(([site, data], i) =>
+        React.createElement('div', { key: site, className: 'breakdown-item' },
+          React.createElement('div', { className: 'breakdown-icon', style: { background: BG_COLORS[i%8], color: COLORS[i%8] } },
+            React.createElement('i', { className: 'ti ti-building-store' })
+          ),
+          React.createElement('div', { style: { flex: 1 } },
+            React.createElement('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' } },
+              React.createElement('span', { className: 'breakdown-name' }, site),
+              React.createElement('span', { className: 'breakdown-amt' }, fmtAmt(data.total))
+            ),
+            React.createElement('div', { className: 'progress-bar' },
+              React.createElement('div', { className: 'progress-fill', style: { width: Math.round(data.total/maxSite*100) + '%', background: COLORS[i%8] } })
+            ),
+            React.createElement('span', { className: 'breakdown-count' }, data.count + ' payment' + (data.count>1?'s':''))
+          )
+        )
+      )
+    ),
+    // Top payers
+    payerList.length > 0 && React.createElement('div', { className: 'form-card' },
+      React.createElement('div', { className: 'form-card-title' },
+        React.createElement('i', { className: 'ti ti-users' }), 'Top Contributors'
+      ),
+      payerList.map(([name, amt], i) =>
+        React.createElement('div', { key: name, className: 'breakdown-item' },
+          React.createElement('div', { className: 'breakdown-icon', style: { background: BG_COLORS[(i+3)%8], color: COLORS[(i+3)%8] } },
+            initials(name)
+          ),
+          React.createElement('div', { style: { flex: 1, display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
+            React.createElement('span', { className: 'breakdown-name' }, name),
+            React.createElement('span', { className: 'breakdown-amt' }, fmtAmt(amt))
+          )
+        )
+      )
+    )
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ADD PAYMENT
+// ─────────────────────────────────────────────────────────────────────────────
+function AddPayment({ db, user, persist, onDone }) {
+  const [form, setForm] = useState({
+    userName: '', paidBy: '', amount: '', site: '', purpose: '',
+    datetime: new Date().toISOString()
+  });
+  const [errors,  setErrors]  = useState({});
+  const [success, setSuccess] = useState(false);
+
+  // Live clock
+  useEffect(() => {
+    const t = setInterval(() => setForm(f => ({ ...f, datetime: new Date().toISOString() })), 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  const set = (k, v) => { setForm(f => ({...f, [k]: v})); setErrors(e => ({...e, [k]: ''})); };
+
+  const validate = () => {
+    const e = {};
+    if (!form.userName.trim())                              e.userName = 'Name is required';
+    if (!form.paidBy)                                       e.paidBy   = 'Select a payer';
+    if (!form.amount || isNaN(form.amount) || +form.amount <= 0) e.amount   = 'Enter a valid amount';
+    if (!form.site)                                         e.site     = 'Select a site';
+    if (!form.purpose.trim())                               e.purpose  = 'Purpose is required';
+    setErrors(e);
+    return !Object.keys(e).length;
+  };
+
+  const submit = () => {
+    if (!validate()) return;
+    const payment = {
+      id: 'p' + Date.now(),
+      userName:    form.userName.trim(),
+      paidBy:      form.paidBy,
+      amount:      Number(form.amount).toFixed(2),
+      site:        form.site,
+      purpose:     form.purpose.trim(),
+      datetime:    form.datetime,
+      addedBy:     user.username,
+      addedByName: user.name
+    };
+    persist({ ...db, payments: [payment, ...db.payments] });
+    setSuccess(true);
+    setTimeout(() => { setSuccess(false); onDone(); }, 1400);
+  };
+
+  if (success)
+    return React.createElement('div', { className: 'form-card', style: { textAlign: 'center', padding: '3rem 1rem' } },
+      React.createElement('i', { className: 'ti ti-circle-check', style: { fontSize: '48px', color: '#16a34a', display: 'block', marginBottom: '10px' } }),
+      React.createElement('div', { style: { fontSize: '16px', fontWeight: 600 } }, 'Payment Recorded!'),
+      React.createElement('div', { style: { fontSize: '13px', color: 'var(--text2)', marginTop: '4px' } }, 'Redirecting to payments list…')
+    );
+
+  const fieldStyle = (k) => errors[k] ? { borderColor: 'var(--red)' } : {};
+  const errEl      = (k) => errors[k] && React.createElement('div', { style: { color: 'var(--red)', fontSize: '11px', marginTop: '3px' } }, errors[k]);
+
+  return React.createElement('div', { className: 'form-card' },
+    React.createElement('div', { className: 'form-card-title' },
+      React.createElement('i', { className: 'ti ti-plus' }), 'Record New Payment'
+    ),
+    // User Name
+    React.createElement('div', { className: 'form-group' },
+      React.createElement('label', null, 'Name of the User *'),
+      React.createElement('input', { type: 'text', placeholder: 'Full name of the person this payment is for', value: form.userName, onChange: e => set('userName', e.target.value), style: fieldStyle('userName') }),
+      errEl('userName')
+    ),
+    React.createElement('div', { className: 'form-row' },
+      // Paid By
+      React.createElement('div', { className: 'form-group' },
+        React.createElement('label', null, 'Paid By *'),
+        React.createElement('select', { value: form.paidBy, onChange: e => set('paidBy', e.target.value), style: fieldStyle('paidBy') },
+          React.createElement('option', { value: '' }, '— Select payer —'),
+          db.payers.map(p => React.createElement('option', { key: p, value: p }, p))
+        ),
+        errEl('paidBy')
+      ),
+      // Amount
+      React.createElement('div', { className: 'form-group' },
+        React.createElement('label', null, 'Amount (₹) *'),
+        React.createElement('input', { type: 'number', placeholder: '0.00', min: '0', step: '0.01', value: form.amount, onChange: e => set('amount', e.target.value), style: fieldStyle('amount') }),
+        errEl('amount')
+      )
+    ),
+    // Site
+    React.createElement('div', { className: 'form-group' },
+      React.createElement('label', null, 'Site Name *'),
+      React.createElement('select', { value: form.site, onChange: e => set('site', e.target.value), style: fieldStyle('site') },
+        React.createElement('option', { value: '' }, '— Select site —'),
+        db.sites.map(s => React.createElement('option', { key: s, value: s }, s))
+      ),
+      errEl('site')
+    ),
+    // Purpose
+    React.createElement('div', { className: 'form-group' },
+      React.createElement('label', null, 'Purpose *'),
+      React.createElement('textarea', {
+        rows: 2, placeholder: 'What is this payment for?',
+        value: form.purpose, onChange: e => set('purpose', e.target.value),
+        style: { ...fieldStyle('purpose'), width: '100%', padding: '9px 12px', border: '0.5px solid var(--border-strong)', borderRadius: '6px', fontSize: '14px', resize: 'vertical', fontFamily: 'inherit', color: 'var(--text)', background: 'var(--surface)' }
+      }),
+      errEl('purpose')
+    ),
+    // Date & Time
+    React.createElement('div', { className: 'form-group' },
+      React.createElement('label', null, 'Date & Time (auto-captured)'),
+      React.createElement('div', { className: 'datetime-disp' },
+        React.createElement('i', { className: 'ti ti-calendar', style: { marginRight: '6px' } }),
+        fmtDate(form.datetime)
+      )
+    ),
+    React.createElement('button', { className: 'btn btn-primary', onClick: submit },
+      React.createElement('i', { className: 'ti ti-device-floppy' }), ' Save Payment Record'
+    )
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PAYMENT LIST
+// ─────────────────────────────────────────────────────────────────────────────
+function PaymentList({ db, user, persist }) {
+  const [search,     setSearch]     = useState('');
+  const [filterSite, setFilterSite] = useState('');
+  const [confirm,    setConfirm]    = useState(null);
+
+  const filtered = db.payments.filter(p => {
+    const q = search.toLowerCase();
+    const matchQ    = !q || p.userName.toLowerCase().includes(q) || p.paidBy.toLowerCase().includes(q) || p.purpose.toLowerCase().includes(q) || p.site.toLowerCase().includes(q);
+    const matchSite = !filterSite || p.site === filterSite;
+    return matchQ && matchSite;
+  });
+
+  const subTotal = filtered.reduce((s, p) => s + Number(p.amount), 0);
+
+  const del = (id) => {
+    if (confirm !== id) { setConfirm(id); return; }
+    persist({ ...db, payments: db.payments.filter(p => p.id !== id) });
+    setConfirm(null);
+  };
+
+  return React.createElement('div', null,
+    // Toolbar
+    React.createElement('div', { className: 'list-header' },
+      React.createElement('span', { className: 'list-title' }, 'All Payments (' + filtered.length + ')'),
+      React.createElement('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' } },
+        React.createElement('div', { className: 'search-bar' },
+          React.createElement('i', { className: 'ti ti-search' }),
+          React.createElement('input', { type: 'text', placeholder: 'Search…', value: search, onChange: e => setSearch(e.target.value) })
+        ),
+        React.createElement('select', {
+          style: { padding: '6px 10px', border: '0.5px solid var(--border-strong)', borderRadius: '6px', fontSize: '12px', background: 'var(--surface)', color: 'var(--text)' },
+          value: filterSite, onChange: e => setFilterSite(e.target.value)
+        },
+          React.createElement('option', { value: '' }, 'All Sites'),
+          db.sites.map(s => React.createElement('option', { key: s, value: s }, s))
+        ),
+        user.role === 'admin' && React.createElement('button', {
+          className: 'btn btn-ghost btn-sm',
+          onClick: () => exportCSV(filtered),
+          title: 'Export to CSV'
+        }, React.createElement('i', { className: 'ti ti-download' }), ' CSV')
+      )
+    ),
+    // List
+    filtered.length === 0
+      ? React.createElement('div', { className: 'empty-state' },
+          React.createElement('i', { className: 'ti ti-receipt-off' }),
+          React.createElement('div', null, 'No payments found')
+        )
+      : filtered.map(p =>
+          React.createElement('div', { key: p.id, className: 'payment-item' },
+            React.createElement('div', { className: 'payment-top' },
+              React.createElement('div', { className: 'payment-name' }, p.userName),
+              React.createElement('div', { className: 'payment-amount' }, fmtAmt(p.amount))
+            ),
+            React.createElement('div', { className: 'payment-meta' },
+              React.createElement('span', { className: 'meta-pill pill-blue' },
+                React.createElement('i', { className: 'ti ti-user', style: { fontSize: '10px' } }), ' Paid by: ' + p.paidBy
+              ),
+              React.createElement('span', { className: 'meta-pill pill-amber' },
+                React.createElement('i', { className: 'ti ti-building-store', style: { fontSize: '10px' } }), ' ' + p.site
+              )
+            ),
+            React.createElement('div', { className: 'payment-purpose' }, p.purpose),
+            React.createElement('div', { className: 'payment-footer' },
+              React.createElement('div', { className: 'payment-date' },
+                React.createElement('i', { className: 'ti ti-clock', style: { fontSize: '11px' } }), ' ' + fmtDate(p.datetime) +
+                (p.addedByName ? '  ·  Added by ' + p.addedByName : '')
+              ),
+              user.role === 'admin' && React.createElement('button', {
+                className: 'btn btn-sm ' + (confirm === p.id ? 'btn-danger' : 'btn-ghost'),
+                onClick: () => del(p.id)
+              }, confirm === p.id
+                ? React.createElement('span', null, React.createElement('i', { className: 'ti ti-trash' }), ' Confirm?')
+                : React.createElement('i', { className: 'ti ti-trash' })
+              )
+            )
+          )
+        ),
+    // Subtotal
+    filtered.length > 0 && React.createElement('div', {
+      style: { padding: '12px 0', borderTop: '0.5px solid var(--border)', marginTop: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }
+    },
+      React.createElement('span', { style: { fontSize: '13px', color: 'var(--text2)' } }, 'Subtotal for ' + filtered.length + ' payment(s)'),
+      React.createElement('span', { style: { fontSize: '17px', fontWeight: 700, color: 'var(--green)' } }, fmtAmt(subTotal))
+    )
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ADMIN PANEL
+// ─────────────────────────────────────────────────────────────────────────────
+function AdminPanel({ db, persist }) {
+  const [newPayer, setNewPayer] = useState('');
+  const [newSite,  setNewSite]  = useState('');
+  const [newUser,  setNewUser]  = useState({ username: '', password: '', name: '', role: 'user' });
+  const [msg,      setMsg]      = useState('');
+
+  const notify = (m) => { setMsg(m); setTimeout(() => setMsg(''), 2500); };
+
+  const addPayer = () => {
+    const t = newPayer.trim();
+    if (!t) return notify('Payer name cannot be empty');
+    if (db.payers.includes(t)) return notify('Payer already exists');
+    persist({ ...db, payers: [...db.payers, t] });
+    setNewPayer(''); notify('✓ Payer added');
+  };
+  const delPayer = (p) => persist({ ...db, payers: db.payers.filter(x => x !== p) });
+
+  const addSite = () => {
+    const t = newSite.trim();
+    if (!t) return notify('Site name cannot be empty');
+    if (db.sites.includes(t)) return notify('Site already exists');
+    persist({ ...db, sites: [...db.sites, t] });
+    setNewSite(''); notify('✓ Site added');
+  };
+  const delSite = (s) => persist({ ...db, sites: db.sites.filter(x => x !== s) });
+
+  const addUser = () => {
+    if (!newUser.username || !newUser.password || !newUser.name) return notify('Fill all user fields');
+    if (db.users.find(u => u.username === newUser.username)) return notify('Username already taken');
+    persist({ ...db, users: [...db.users, { id: 'u' + Date.now(), ...newUser }] });
+    setNewUser({ username: '', password: '', name: '', role: 'user' }); notify('✓ User created');
+  };
+
+  const tagStyle = (bg, color) => ({
+    display: 'inline-flex', alignItems: 'center', gap: '4px',
+    background: bg, color: color, padding: '3px 10px',
+    borderRadius: '20px', fontSize: '12px', margin: '3px'
+  });
+
+  return React.createElement('div', null,
+    msg && React.createElement('div', { style: { background: 'var(--green-bg)', color: 'var(--green)', padding: '8px 12px', borderRadius: '6px', marginBottom: '12px', fontSize: '13px' } }, msg),
+
+    // Users
+    React.createElement('div', { className: 'admin-section' },
+      React.createElement('div', { className: 'admin-section-title' }, 'System Users'),
+      db.users.map(u =>
+        React.createElement('div', { key: u.id, className: 'user-row' },
+          React.createElement('div', { className: 'user-avatar' }, initials(u.name)),
+          React.createElement('div', { className: 'user-info' },
+            React.createElement('div', { className: 'user-name' }, u.name),
+            React.createElement('div', { className: 'user-role-text' }, '@' + u.username)
+          ),
+          React.createElement('span', { className: 'badge ' + (u.role==='admin'?'badge-admin':'badge-user') }, u.role)
+        )
+      ),
+      React.createElement('div', { className: 'form-card', style: { marginTop: '10px' } },
+        React.createElement('div', { style: { fontSize: '13px', fontWeight: 600, marginBottom: '10px' } }, 'Add New User'),
+        React.createElement('div', { className: 'form-row' },
+          React.createElement('div', { className: 'form-group' },
+            React.createElement('label', null, 'Full Name'),
+            React.createElement('input', { type: 'text', placeholder: 'Full name', value: newUser.name, onChange: e => setNewUser({...newUser, name: e.target.value}) })
+          ),
+          React.createElement('div', { className: 'form-group' },
+            React.createElement('label', null, 'Username'),
+            React.createElement('input', { type: 'text', placeholder: 'username', value: newUser.username, onChange: e => setNewUser({...newUser, username: e.target.value}) })
+          )
+        ),
+        React.createElement('div', { className: 'form-row' },
+          React.createElement('div', { className: 'form-group' },
+            React.createElement('label', null, 'Password'),
+            React.createElement('input', { type: 'password', placeholder: 'Password', value: newUser.password, onChange: e => setNewUser({...newUser, password: e.target.value}) })
+          ),
+          React.createElement('div', { className: 'form-group' },
+            React.createElement('label', null, 'Role'),
+            React.createElement('select', { value: newUser.role, onChange: e => setNewUser({...newUser, role: e.target.value}) },
+              React.createElement('option', { value: 'user' }, 'User'),
+              React.createElement('option', { value: 'admin' }, 'Admin')
+            )
+          )
+        ),
+        React.createElement('button', { className: 'btn btn-success btn-sm', onClick: addUser },
+          React.createElement('i', { className: 'ti ti-user-plus' }), ' Add User'
+        )
+      )
+    ),
+
+    // Payers
+    React.createElement('div', { className: 'admin-section' },
+      React.createElement('div', { className: 'admin-section-title' }, 'Manage Payers'),
+      React.createElement('div', { style: { display: 'flex', gap: '6px', marginBottom: '10px' } },
+        React.createElement('input', { type: 'text', placeholder: 'New payer name', value: newPayer, onChange: e => setNewPayer(e.target.value),
+          onKeyDown: e => e.key==='Enter' && addPayer(),
+          style: { flex: 1, padding: '7px 10px', border: '0.5px solid var(--border-strong)', borderRadius: '6px', fontSize: '13px' } }),
+        React.createElement('button', { className: 'btn btn-ghost btn-sm', onClick: addPayer },
+          React.createElement('i', { className: 'ti ti-plus' }), ' Add'
+        )
+      ),
+      React.createElement('div', null,
+        db.payers.map(p =>
+          React.createElement('span', { key: p, style: tagStyle('var(--accent-bg)', 'var(--accent)') },
+            p, React.createElement('i', { className: 'ti ti-x', style: { fontSize: '11px', cursor: 'pointer' }, onClick: () => delPayer(p) })
+          )
+        )
+      )
+    ),
+
+    // Sites
+    React.createElement('div', { className: 'admin-section' },
+      React.createElement('div', { className: 'admin-section-title' }, 'Manage Sites'),
+      React.createElement('div', { style: { display: 'flex', gap: '6px', marginBottom: '10px' } },
+        React.createElement('input', { type: 'text', placeholder: 'New site name', value: newSite, onChange: e => setNewSite(e.target.value),
+          onKeyDown: e => e.key==='Enter' && addSite(),
+          style: { flex: 1, padding: '7px 10px', border: '0.5px solid var(--border-strong)', borderRadius: '6px', fontSize: '13px' } }),
+        React.createElement('button', { className: 'btn btn-ghost btn-sm', onClick: addSite },
+          React.createElement('i', { className: 'ti ti-plus' }), ' Add'
+        )
+      ),
+      React.createElement('div', null,
+        db.sites.map(s =>
+          React.createElement('span', { key: s, style: tagStyle('var(--amber-bg)', 'var(--amber)') },
+            s, React.createElement('i', { className: 'ti ti-x', style: { fontSize: '11px', cursor: 'pointer' }, onClick: () => delSite(s) })
+          )
+        )
+      )
+    ),
+
+    // Danger zone
+    React.createElement('div', { className: 'admin-section' },
+      React.createElement('div', { className: 'admin-section-title' }, 'Data Export'),
+      React.createElement('button', { className: 'btn btn-ghost', style:{fontSize:'13px'}, onClick: () => exportCSV(db.payments) },
+        React.createElement('i', { className: 'ti ti-download' }), ' Export All Payments as CSV'
+      )
+    )
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// BOOT
+// ─────────────────────────────────────────────────────────────────────────────
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+</script>
+</body>
+</html>
